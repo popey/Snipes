@@ -297,7 +297,10 @@ static int SDLCALL ConsoleThreadFunc(void*)
 		return 1;
 	}
 
-	TTF_Font* font = TTF_OpenFont(FONT_FILENAME, FontSize);
+	const char* fontFilename = SDL_getenv("SNIPES_FONT");
+	if (!fontFilename || !*fontFilename)
+		fontFilename = FONT_FILENAME;
+	TTF_Font* font = TTF_OpenFont(fontFilename, FontSize);
 	if (!font)
 	{
 		fprintf(stderr, "TTF_OpenFont: %s\n", SDL_GetError());
@@ -386,7 +389,7 @@ static int SDLCALL ConsoleThreadFunc(void*)
 						DestroyGlyphs();
 						ClearGlyphs();
 
-						TTF_Font* newFont = TTF_OpenFont(FONT_FILENAME, FontSize);
+						TTF_Font* newFont = TTF_OpenFont(fontFilename, FontSize);
 						if (!newFont)
 						{
 							fprintf(stderr, "TTF_OpenFont: %s\n", SDL_GetError());

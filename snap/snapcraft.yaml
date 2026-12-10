@@ -37,6 +37,7 @@ parts:
   alsa-mixin:
     plugin: dump
     source: https://github.com/diddlesnaps/snapcraft-alsa.git
+    source-commit: d3038f97ef05ed854a83882cc3054736431b95e6
     source-subdir: snapcraft-assets
     build-packages:
       - libasound2-dev

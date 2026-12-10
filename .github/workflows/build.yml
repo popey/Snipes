@@ -1,0 +1,56 @@
+name: Build and test installed snap
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build and validate snap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build snap
+        uses: canonical/action-build@v1.3.0
+        id: build
+      - name: Review snap
+        uses: diddlesnaps/snapcraft-review-action@v1.3.1
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          isClassic: 'false'
+      - name: Install strict snap and test dependencies
+        env:
+          SNAP_FILE: ${{ steps.build.outputs.snap }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox xdotool x11-utils python3-pil dbus-user-session pulseaudio pulseaudio-utils
+          sudo snap install --dangerous "$SNAP_FILE"
+          snap connections snipes
+      - name: Test installed gameplay, sound and replays
+        run: |
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          test -S "$XDG_RUNTIME_DIR/bus"
+          systemctl --user start dbus.service
+          pulseaudio --start --exit-idle-time=-1
+          mkdir -p test-results
+          xvfb-run -a -s '-screen 0 1280x1000x24 -ac' sh -eu -c '
+            openbox > test-results/window-manager.log 2>&1 &
+            wm=$!
+            trap "kill $wm || true" EXIT
+            python3 scripts/installed-test.py
+          '
+      - name: Retain snap and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snap-amd64
+          path: |
+            ${{ steps.build.outputs.snap }}
+            test-results/
+            /home/runner/.local/state/snapcraft/log/
+          retention-days: 14
