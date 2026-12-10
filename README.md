@@ -35,6 +35,21 @@ To play back a replay file, pass it as the first argument to the game program, e
 $ ./snipes "2016-07-08 09.10.11.SnipesGame"
 ```
 
+The snap saves replays in `~/snap/snipes/common/replays`, which persists across
+snap revisions. Pass an absolute or relative replay filename to `snipes` to play
+it back. The packaged font is loaded separately from the writable replay folder.
+
+### Snap validation
+
+CI builds and reviews the strict snap, then checks its rendered menu/gameplay,
+movement and firing in a newly recorded replay, clean close, captured PulseAudio
+output and playback of a relative filename containing spaces. Screenshots, logs,
+audio and the generated replay accompany the build artifact. Run
+`python3 scripts/installed-test.py` only in a disposable X11 desktop session with
+an empty snap replay directory. The test uses generated gameplay, never existing
+replays. For native development use `--native PATH --font PATH`; native mode uses
+dummy audio and makes no confinement or audio-output claim.
+
 ### License
 
 As this is a reverse-engineered port, copyright is retained by the original authors of Snipes.

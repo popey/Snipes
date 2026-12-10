@@ -60,5 +60,16 @@ export SDL_AUDIODRIVER=pulse
 
 export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$SNAP/usr/lib/$ARCH/pulseaudio"
 
-cd $SNAP
-./snipes
+# Resolve a relative replay against the caller's directory before moving to
+# persistent, writable storage. Keep all arguments for the game's own validation.
+if [ "$#" -eq 1 ]; then
+  case "$1" in
+    /*) ;;
+    *) set -- "$PWD/$1" ;;
+  esac
+fi
+
+export SNIPES_FONT="$SNAP/SnipesConsole.ttf"
+mkdir -p "$SNAP_USER_COMMON/replays" || exit 1
+cd "$SNAP_USER_COMMON/replays" || exit 1
+exec "$SNAP/snipes" "$@"
