@@ -104,6 +104,8 @@ def main():
                     xdo('type', '--clearmodifiers', '--delay', '100', 'A1')
                     xdo('key', 'Return')
                     time.sleep(2)
+                    # Shooting sounds start disabled; F2 is the game's toggle.
+                    xdo('key', 'F2')
                     for keys in [('Right', 'd'), ('Up', 'w')]:
                         xdo('keydown', *keys)
                         time.sleep(1)
